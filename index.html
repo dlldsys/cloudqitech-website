@@ -217,9 +217,20 @@ body{font-family:'Noto Sans SC',sans-serif;background:var(--c-bg);color:var(--c-
 .team-card .overlay-info{transform:translateY(20px);opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1)}
 .team-card:hover .overlay-info{transform:translateY(0);opacity:1}
 
+/* ===== 新闻卡片hover ===== */
+.news-card{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease}
+.news-card:hover{transform:translateY(-8px);box-shadow:0 16px 40px rgba(59,130,246,.1),0 6px 16px rgba(0,0,0,.05)}
+.news-card:hover .card-img{transform:scale(1.08)}
+
 /* ===== 页面加载动画 ===== */
 @keyframes page-fade-in{from{opacity:0}to{opacity:1}}
 body{animation:page-fade-in .6s ease}
+
+/* ===== 防止3D倾斜时文字模糊 ===== */
+.product-card,.case-card,.service-card,.team-card,.news-card{will-change:transform}
+
+/* ===== Cloudflare Pages 兼容：确保根路径正常 ===== */
+html{scroll-padding-top:80px}
 </style>
 </head>
 <body class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
@@ -1201,6 +1212,7 @@ function renderProducts(filter='all'){
       </div>
     </div>
   `).join('');
+  initCardEffects();
 }
 
 // 渲染案例卡片
@@ -1222,6 +1234,7 @@ function renderCases(filter='all'){
       </div>
     </div>
   `).join('');
+  initCardEffects();
 }
 
 // 渲染新闻卡片
@@ -1243,6 +1256,7 @@ function renderNews(){
       </div>
     </div>
   `).join('');
+  initCardEffects();
 }
 
 // 渲染团队卡片
@@ -1266,6 +1280,7 @@ function renderTeam(){
       </div>
     </div>
   `).join('');
+  initCardEffects();
 }
 
 // 渲染客户LOGO
@@ -1318,20 +1333,11 @@ window.addEventListener('scroll',()=>{
   else{backToTopBtn.classList.remove('show')}
   // 导航高亮
   updateNavActive();
-  // 视差效果
-  parallaxBanner(y);
 });
 
-// ---- Banner视差效果 ----
+// ---- Banner视差效果（不干扰orb动画，仅微调背景层）----
 function parallaxBanner(y){
-  const hero=document.querySelector('#home');
-  if(hero && y<window.innerHeight){
-    const bg=hero.querySelectorAll('.orb');
-    bg.forEach((b,i)=>{
-      const speed=0.3+i*0.1;
-      b.style.transform=`translateY(${y*speed}px)`;
-    });
-  }
+  // 视差效果已通过CSS orb动画实现，此处保留接口供扩展
 }
 
 // ---- 返回顶部 ----
@@ -1585,35 +1591,40 @@ renderNews();
 renderTeam();
 renderLogos();
 
-// ---- 3D卡片倾斜效果 ----
-document.querySelectorAll('.product-card,.case-card,.service-card,.team-card').forEach(card=>{
-  card.addEventListener('mousemove',e=>{
-    const rect=card.getBoundingClientRect();
-    const x=e.clientX-rect.left;
-    const y=e.clientY-rect.top;
-    const centerX=rect.width/2;
-    const centerY=rect.height/2;
-    const rotateX=((y-centerY)/centerY)*-5;
-    const rotateY=((x-centerX)/centerX)*5;
-    card.style.transform=`perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+// ---- 卡片效果初始化（3D倾斜 + 文字截断）----
+function initCardEffects(){
+  // 3D卡片倾斜效果
+  document.querySelectorAll('.product-card,.case-card,.service-card,.team-card,.news-card').forEach(card=>{
+    if(card.dataset.tiltInit)return; // 避免重复绑定
+    card.dataset.tiltInit='1';
+    card.addEventListener('mousemove',e=>{
+      const rect=card.getBoundingClientRect();
+      const x=e.clientX-rect.left;
+      const y=e.clientY-rect.top;
+      const centerX=rect.width/2;
+      const centerY=rect.height/2;
+      const rotateX=((y-centerY)/centerY)*-5;
+      const rotateY=((x-centerX)/centerX)*5;
+      card.style.transform=`perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+    });
+    card.addEventListener('mouseleave',()=>{
+      card.style.transform='';
+    });
   });
-  card.addEventListener('mouseleave',()=>{
-    card.style.transform='';
+  // 文字截断辅助
+  document.querySelectorAll('.line-clamp-1').forEach(el=>{
+    el.style.cssText='display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden';
   });
-});
+  document.querySelectorAll('.line-clamp-2').forEach(el=>{
+    el.style.cssText='display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden';
+  });
+}
+initCardEffects();
 
 // ---- 交错动画延迟 ----
 document.querySelectorAll('.reveal').forEach((el,i)=>{
   const delay=(i%4)+1;
   el.setAttribute('data-delay',delay);
-});
-
-// ---- 文字截断辅助（Tailwind line-clamp polyfill for CDN版） ----
-document.querySelectorAll('.line-clamp-1').forEach(el=>{
-  el.style.cssText='display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden';
-});
-document.querySelectorAll('.line-clamp-2').forEach(el=>{
-  el.style.cssText='display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden';
 });
 </script>
 </body>
