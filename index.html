@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云启科技 — SaaS软件开发 · 小程序定制 · 系统开发服务商</title>
+<meta name="description" content="云启科技专注企业级SaaS软件开发、微信小程序定制、APP开发与系统建设，服务政企客户数字化转型。">
+
+<!-- ============ CDN: Tailwind CSS v3 / Font Awesome / Google Fonts ============ -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+<!-- ============ Tailwind 配置：暗色模式class策略 + 自定义色板 ============ -->
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',
+          400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',
+          800:'#1e40af',900:'#1e3a8a'
+        }
+      },
+      fontFamily: { sans: ['"Noto Sans SC"','sans-serif'] }
+    }
+  }
+}
+</script>
+
+<!-- ============ 全局自定义样式（深度优化版） ============ -->
+<style>
+/* ===== 配色变量：浅蓝白(默认) / 沉稳商务灰(可选) ===== */
+/* 切换方法：将 <html> 的 data-theme 改为 "gray" 即可启用商务灰配色 */
+:root{
+  --c-primary:#3b82f6; --c-primary-d:#2563eb; --c-primary-l:#eff6ff;
+  --c-accent:#0ea5e9;
+  --c-bg:#ffffff; --c-bg-alt:#f8fafc; --c-bg-card:#ffffff;
+  --c-text:#1e293b; --c-text-sub:#64748b; --c-border:#e2e8f0;
+  --c-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --c-shadow-lg:0 10px 40px rgba(0,0,0,.08);
+  --c-shadow-glow:0 0 30px rgba(59,130,246,.15);
+  --nav-bg:rgba(255,255,255,.7);
+  --nav-text:#1e293b;
+}
+[data-theme="gray"]{
+  --c-primary:#475569; --c-primary-d:#334155; --c-primary-l:#f1f5f9;
+  --c-accent:#64748b;
+  --c-bg:#ffffff; --c-bg-alt:#f8fafc; --c-bg-card:#ffffff;
+}
+/* ===== 暗色模式 ===== */
+.dark{
+  --c-primary:#60a5fa; --c-primary-d:#3b82f6; --c-primary-l:#1e3a5f;
+  --c-accent:#38bdf8;
+  --c-bg:#0f172a; --c-bg-alt:#1e293b; --c-bg-card:#1e293b;
+  --c-text:#e2e8f0; --c-text-sub:#94a3b8; --c-border:#334155;
+  --c-shadow:0 1px 3px rgba(0,0,0,.3);
+  --c-shadow-lg:0 10px 40px rgba(0,0,0,.4);
+  --c-shadow-glow:0 0 30px rgba(96,165,250,.2);
+  --nav-bg:rgba(15,23,42,.7);
+  --nav-text:#e2e8f0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--c-bg);color:var(--c-text);transition:background .4s,color .4s;overflow-x:hidden}
+::selection{background:var(--c-primary);color:#fff}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--c-bg-alt)}
+::-webkit-scrollbar-thumb{background:var(--c-primary);border-radius:3px}
+
+/* ===== 滚动进度条 ===== */
+#scrollProgress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,var(--c-primary),var(--c-accent));box-shadow:0 0 10px var(--c-primary);transition:width .1s ease-out}
+
+/* ===== 通用过渡 ===== */
+.card-transition{transition:all .35s cubic-bezier(.4,0,.2,1)}
+
+/* ===== 导航栏 ===== */
+#navbar{transition:all .35s ease}
+#navbar.scrolled{background:var(--nav-bg);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 1px 30px rgba(0,0,0,.06);border-bottom:1px solid var(--c-border)}
+#navbar.scrolled .nav-link{color:var(--nav-text)}
+.nav-link{position:relative;transition:color .3s}
+.nav-link::after{content:'';position:absolute;bottom:-4px;left:50%;width:0;height:2px;background:linear-gradient(90deg,var(--c-primary),var(--c-accent));transition:all .35s;transform:translateX(-50%);border-radius:1px}
+.nav-link:hover::after,.nav-link.active::after{width:100%}
+.nav-link:hover,.nav-link.active{color:var(--c-primary)}
+
+/* 二级菜单 */
+.has-dropdown:hover .dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+.dropdown{opacity:0;visibility:hidden;transform:translateY(10px);transition:all .3s}
+
+/* ===== 轮播Banner ===== */
+.slide{opacity:0;transition:opacity 1.2s cubic-bezier(.4,0,.2,1);position:absolute;inset:0}
+.slide.active{opacity:1}
+.slide-content{transform:translateY(60px);opacity:0;transition:all 1s cubic-bezier(.16,1,.3,1) .4s}
+.slide.active .slide-content{transform:translateY(0);opacity:1}
+.slide.active .slide-content > *:nth-child(2){transition-delay:.55s}
+.slide.active .slide-content > *:nth-child(3){transition-delay:.7s}
+.slide.active .slide-content > *:nth-child(4){transition-delay:.85s}
+
+/* Banner浮动装饰 */
+@keyframes float-orb{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.05)}66%{transform:translate(-20px,15px) scale(.95)}}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.3;animation:float-orb 8s ease-in-out infinite}
+
+/* ===== 滚动淡入（交错延迟） ===== */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal[data-delay="1"]{transition-delay:.1s}
+.reveal[data-delay="2"]{transition-delay:.2s}
+.reveal[data-delay="3"]{transition-delay:.3s}
+.reveal[data-delay="4"]{transition-delay:.4s}
+
+/* ===== 卡片3D倾斜 ===== */
+.tilt-card{transform-style:preserve-3d;transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease}
+
+/* ===== 卡片hover增强 ===== */
+.product-card,.case-card,.service-card,.team-card{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease}
+.product-card:hover,.case-card:hover,.service-card:hover,.team-card:hover{
+  transform:translateY(-10px);box-shadow:0 20px 50px rgba(59,130,246,.12),0 8px 20px rgba(0,0,0,.06)
+}
+.product-card:hover .card-img,.case-card:hover .card-img{transform:scale(1.12)}
+.card-img{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+
+/* ===== 图片遮罩 ===== */
+.img-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,130,246,.9),rgba(37,99,235,.85));opacity:0;transition:opacity .4s ease;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.case-card:hover .img-overlay,.product-card:hover .img-overlay{opacity:1}
+
+/* ===== 渐变光斑装饰 ===== */
+.gradient-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15;pointer-events:none;z-index:0}
+@keyframes blob-move{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.1)}}
+
+/* ===== 客户LOGO无限滚动 ===== */
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.marquee-track{animation:marquee 30s linear infinite}
+.marquee-track:hover{animation-play-state:paused}
+
+/* ===== 悬浮工具栏 ===== */
+.float-tool{transition:all .35s cubic-bezier(.16,1,.3,1)}
+.float-tool:hover{transform:scale(1.15) translateY(-2px)}
+#backToTop{opacity:0;visibility:hidden;transition:all .35s}
+#backToTop.show{opacity:1;visibility:visible}
+
+/* ===== 弹窗（增强动画） ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.modal-overlay.active{opacity:1;visibility:visible}
+.modal-box{background:var(--c-bg);border-radius:20px;max-width:90vw;max-height:88vh;overflow-y:auto;transform:scale(.9) translateY(30px);transition:transform .4s cubic-bezier(.16,1,.3,1);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal-overlay.active .modal-box{transform:scale(1) translateY(0)}
+
+/* ===== 表单 ===== */
+.form-input{background:var(--c-bg);border:2px solid var(--c-border);border-radius:12px;transition:all .3s}
+.form-input:focus{border-color:var(--c-primary);box-shadow:0 0 0 4px rgba(59,130,246,.12);outline:none}
+.form-input.error{border-color:#ef4444}
+.form-input.success{border-color:#22c55e}
+.form-msg{font-size:12px;margin-top:4px;height:16px;transition:all .3s;opacity:0}
+.form-msg:not(:empty){opacity:1}
+.form-msg.error{color:#ef4444}
+.form-msg.success{color:#22c55e}
+
+/* ===== 移动端菜单 ===== */
+#mobileMenu{transform:translateX(100%);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+#mobileMenu.open{transform:translateX(0)}
+#mobileMenuOverlay{opacity:0;visibility:hidden;transition:all .3s}
+#mobileMenuOverlay.open{opacity:1;visibility:visible}
+
+/* ===== 产品/案例标签切换 ===== */
+.tab-btn{transition:all .3s}
+.tab-btn.active{background:var(--c-primary);color:#fff;box-shadow:0 4px 12px rgba(59,130,246,.3)}
+.tab-content{display:none;animation:fadeIn .5s ease}
+.tab-content.active{display:grid}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== 渐变文字 ===== */
+.gradient-text{background:linear-gradient(135deg,var(--c-primary),var(--c-accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ===== 脉冲动画(客服按钮) ===== */
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(59,130,246,.5)}70%{box-shadow:0 0 0 16px rgba(59,130,246,0)}100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}}
+.pulse-ring{animation:pulse-ring 2.5s infinite}
+
+/* ===== 分割线装饰 ===== */
+.section-divider{width:60px;height:3px;background:linear-gradient(90deg,var(--c-primary),var(--c-accent));border-radius:2px;margin:12px auto;position:relative;overflow:hidden}
+.section-divider::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:divider-shine 3s infinite}
+@keyframes divider-shine{0%{left:-100%}100%{left:100%}}
+
+/* ===== 标题装饰 ===== */
+.section-title{position:relative;display:inline-block}
+.section-title::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:40px;height:4px;background:linear-gradient(90deg,var(--c-primary),var(--c-accent));border-radius:2px}
+
+/* ===== 按钮增强 ===== */
+.btn-primary{position:relative;overflow:hidden;transition:all .35s cubic-bezier(.16,1,.3,1)}
+.btn-primary::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;background:rgba(255,255,255,.2);transform:translate(-50%,-50%);transition:width .5s,height .5s}
+.btn-primary:hover::before{width:300px;height:300px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(59,130,246,.35)}
+
+/* ===== 地图占位 ===== */
+.map-placeholder{background:linear-gradient(135deg,#e0e7ff,#dbeafe);position:relative;overflow:hidden}
+.map-placeholder::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.08) 1px,transparent 1px);background-size:30px 30px;animation:map-grid 20s linear infinite}
+@keyframes map-grid{0%{background-position:0 0}100%{background-position:30px 30px}}
+
+/* ===== 数字统计卡片悬浮光斑 ===== */
+.stats-card{position:relative;overflow:hidden}
+.stats-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,.08) 0%,transparent 70%);animation:stats-glow 6s linear infinite}
+@keyframes stats-glow{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* ===== 响应式微调 ===== */
+@media(max-width:768px){
+  .marquee-track{animation-duration:20s}
+  .orb{display:none}
+}
+
+/* ===== 文字逐行渐入 ===== */
+@keyframes line-rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.line-rise{animation:line-rise .8s cubic-bezier(.16,1,.3,1) both}
+
+/* ===== 团队卡片遮罩增强 ===== */
+.team-card .overlay-info{transform:translateY(20px);opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1)}
+.team-card:hover .overlay-info{transform:translateY(0);opacity:1}
+
+/* ===== 页面加载动画 ===== */
+@keyframes page-fade-in{from{opacity:0}to{opacity:1}}
+body{animation:page-fade-in .6s ease}
+</style>
+</head>
+<body class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+
+<!-- ===== 滚动进度条 ===== -->
+<div id="scrollProgress"></div>
+
+<!-- ====================================================================== -->
+<!-- ========================== 一、顶部导航栏 ============================= -->
+<!-- ====================================================================== -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 py-4">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#home" class="flex items-center gap-2 shrink-0">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-500/30">
+        <i class="fas fa-cloud text-white text-lg"></i>
+      </div>
+      <span class="text-xl font-bold tracking-tight" style="color:var(--nav-text)">云启科技</span>
+    </a>
+
+    <!-- 主导航（PC端） -->
+    <div class="hidden lg:flex items-center gap-8">
+      <a href="#home" class="nav-link active text-sm font-medium" style="color:var(--nav-text)">首页</a>
+      <div class="has-dropdown relative">
+        <a href="#about" class="nav-link text-sm font-medium flex items-center gap-1" style="color:var(--nav-text)">关于我们<i class="fas fa-chevron-down text-[10px]"></i></a>
+        <div class="dropdown absolute top-full left-1/2 -translate-x-1/2 mt-2 w-48 rounded-xl p-2 shadow-xl" style="background:var(--c-bg-card);border:1px solid var(--c-border)">
+          <a href="#about" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">公司简介</a>
+          <a href="#about" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">发展历程</a>
+          <a href="#team" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">核心团队</a>
+          <a href="#about" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">企业文化</a>
+        </div>
+      </div>
+      <div class="has-dropdown relative">
+        <a href="#products" class="nav-link text-sm font-medium flex items-center gap-1" style="color:var(--nav-text)">产品中心<i class="fas fa-chevron-down text-[10px]"></i></a>
+        <div class="dropdown absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 rounded-xl p-2 shadow-xl" style="background:var(--c-bg-card);border:1px solid var(--c-border)">
+          <a href="#products" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">智能CRM系统</a>
+          <a href="#products" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">企业ERP系统</a>
+          <a href="#products" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">小程序定制开发</a>
+          <a href="#products" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">APP开发服务</a>
+          <a href="#products" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">OA办公系统</a>
+          <a href="#products" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700 transition">数据可视化平台</a>
+        </div>
+      </div>
+      <a href="#cases" class="nav-link text-sm font-medium" style="color:var(--nav-text)">案例展示</a>
+      <a href="#news" class="nav-link text-sm font-medium" style="color:var(--nav-text)">新闻资讯</a>
+      <a href="#team" class="nav-link text-sm font-medium" style="color:var(--nav-text)">团队介绍</a>
+      <a href="#contact" class="nav-link text-sm font-medium" style="color:var(--nav-text)">联系我们</a>
+    </div>
+
+    <!-- 右侧功能 -->
+    <div class="flex items-center gap-3">
+      <!-- 搜索 -->
+      <button onclick="toggleSearch()" class="hidden sm:flex w-9 h-9 items-center justify-center rounded-full hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="color:var(--nav-text)">
+        <i class="fas fa-search text-sm"></i>
+      </button>
+      <!-- 暗色切换 -->
+      <button onclick="toggleDark()" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="color:var(--nav-text)">
+        <i class="fas fa-moon text-sm dark:hidden"></i>
+        <i class="fas fa-sun text-sm hidden dark:inline"></i>
+      </button>
+      <!-- 电话 -->
+      <a href="tel:400-888-9999" class="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-medium shadow-lg shadow-brand-500/30 hover:shadow-brand-500/50 hover:scale-105 transition">
+        <i class="fas fa-phone-alt text-xs"></i>400-888-9999
+      </a>
+      <!-- 汉堡菜单 -->
+      <button onclick="toggleMobileMenu()" class="lg:hidden w-9 h-9 flex items-center justify-center rounded" style="color:var(--nav-text)">
+        <i class="fas fa-bars text-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- 搜索框展开 -->
+  <div id="searchBar" class="hidden absolute top-full left-0 right-0 p-4" style="background:var(--nav-bg);backdrop-filter:blur(20px)">
+    <div class="max-w-3xl mx-auto relative">
+      <input type="text" placeholder="搜索产品、案例、资讯..." class="w-full px-5 py-3 pr-12 rounded-full border-2 focus:border-brand-500 outline-none text-sm" style="background:var(--c-bg);border-color:var(--c-border);color:var(--c-text)">
+      <button class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-brand-500 text-white flex items-center justify-center"><i class="fas fa-search text-xs"></i></button>
+    </div>
+  </div>
+</nav>
+
+<!-- 移动端侧滑菜单 -->
+<div id="mobileMenuOverlay" class="fixed inset-0 bg-black/50 z-50 lg:hidden" onclick="toggleMobileMenu()"></div>
+<aside id="mobileMenu" class="fixed top-0 right-0 bottom-0 w-80 max-w-[85vw] z-50 lg:hidden overflow-y-auto" style="background:var(--c-bg)">
+  <div class="p-5">
+    <div class="flex items-center justify-between mb-6">
+      <span class="font-bold text-lg">导航菜单</span>
+      <button onclick="toggleMobileMenu()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-brand-50 dark:hover:bg-slate-700"><i class="fas fa-times"></i></button>
+    </div>
+    <nav class="space-y-1">
+      <a href="#home" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 transition">首页</a>
+      <details class="group">
+        <summary class="px-4 py-3 rounded-lg text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 cursor-pointer flex items-center justify-between list-none">关于我们 <i class="fas fa-plus text-xs group-open:hidden"></i><i class="fas fa-minus text-xs hidden group-open:inline"></i></summary>
+        <div class="pl-4 space-y-1">
+          <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700">公司简介</a>
+          <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700">发展历程</a>
+          <a href="#team" onclick="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700">核心团队</a>
+        </div>
+      </details>
+      <details class="group">
+        <summary class="px-4 py-3 rounded-lg text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 cursor-pointer flex items-center justify-between list-none">产品中心 <i class="fas fa-plus text-xs group-open:hidden"></i><i class="fas fa-minus text-xs hidden group-open:inline"></i></summary>
+        <div class="pl-4 space-y-1">
+          <a href="#products" onclick="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700">智能CRM系统</a>
+          <a href="#products" onclick="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700">企业ERP系统</a>
+          <a href="#products" onclick="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700">小程序定制开发</a>
+          <a href="#products" onclick="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-sm hover:bg-brand-50 dark:hover:bg-slate-700">APP开发服务</a>
+        </div>
+      </details>
+      <a href="#cases" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 transition">案例展示</a>
+      <a href="#news" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 transition">新闻资讯</a>
+      <a href="#team" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 transition">团队介绍</a>
+      <a href="#contact" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 transition">联系我们</a>
+    </nav>
+    <div class="mt-6 pt-6 border-t" style="border-color:var(--c-border)">
+      <a href="tel:400-888-9999" class="flex items-center justify-center gap-2 w-full py-3 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white font-medium">
+        <i class="fas fa-phone-alt"></i>400-888-9999
+      </a>
+    </div>
+  </div>
+</aside>
+
+<!-- ====================================================================== -->
+<!-- ========================== 二、首屏轮播Banner ========================= -->
+<!-- ====================================================================== -->
+<section id="home" class="relative h-screen min-h-[600px] overflow-hidden">
+  <!-- Slide 1 -->
+  <div class="slide active" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6,#0ea5e9)">
+    <div class="absolute inset-0 opacity-20" style="background:url('https://picsum.photos/seed/saas1/1920/1080') center/cover"></div>
+    <div class="orb" style="width:300px;height:300px;background:#60a5fa;top:10%;left:10%"></div>
+    <div class="orb" style="width:200px;height:200px;background:#38bdf8;bottom:15%;right:15%;animation-delay:2s"></div>
+    <div class="relative h-full flex items-center justify-center text-center px-4">
+      <div class="slide-content max-w-4xl">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur text-white/90 text-sm mb-6">企业级SaaS解决方案提供商</span>
+        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">用技术驱动企业<br>数字化转型</h1>
+        <p class="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto leading-relaxed">专注SaaS软件开发、小程序定制与系统建设，为政企客户提供一站式数字化解决方案</p>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button onclick="scrollToSection('#contact')" class="btn-primary px-8 py-3.5 bg-white text-brand-600 rounded-full font-semibold hover:scale-105 hover:shadow-2xl transition-all duration-300">立即咨询 <i class="fas fa-arrow-right ml-1 text-sm"></i></button>
+          <button onclick="scrollToSection('#products')" class="btn-primary px-8 py-3.5 border-2 border-white/60 text-white rounded-full font-semibold hover:bg-white/10 transition-all duration-300">查看产品</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Slide 2 -->
+  <div class="slide" style="background:linear-gradient(135deg,#0c4a6e,#0284c7,#38bdf8)">
+    <div class="absolute inset-0 opacity-20" style="background:url('https://picsum.photos/seed/saas2/1920/1080') center/cover"></div>
+    <div class="orb" style="width:250px;height:250px;background:#0ea5e9;top:20%;right:10%"></div>
+    <div class="orb" style="width:180px;height:180px;background:#38bdf8;bottom:20%;left:12%;animation-delay:3s"></div>
+    <div class="relative h-full flex items-center justify-center text-center px-4">
+      <div class="slide-content max-w-4xl">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur text-white/90 text-sm mb-6">小程序 · APP定制开发</span>
+        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">从想法到上线<br>我们全程护航</h1>
+        <p class="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto leading-relaxed">微信小程序、iOS/Android APP、H5应用，专业团队打造高品质移动端产品</p>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button onclick="scrollToSection('#cases')" class="btn-primary px-8 py-3.5 bg-white text-brand-600 rounded-full font-semibold hover:scale-105 hover:shadow-2xl transition-all duration-300">查看案例 <i class="fas fa-arrow-right ml-1 text-sm"></i></button>
+          <button onclick="scrollToSection('#contact')" class="btn-primary px-8 py-3.5 border-2 border-white/60 text-white rounded-full font-semibold hover:bg-white/10 transition-all duration-300">免费获取方案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Slide 3 -->
+  <div class="slide" style="background:linear-gradient(135deg,#1e3a8a,#1e40af,#3b82f6)">
+    <div class="absolute inset-0 opacity-20" style="background:url('https://picsum.photos/seed/saas3/1920/1080') center/cover"></div>
+    <div class="orb" style="width:280px;height:280px;background:#3b82f6;top:15%;right:20%"></div>
+    <div class="orb" style="width:160px;height:160px;background:#60a5fa;bottom:25%;left:8%;animation-delay:1.5s"></div>
+    <div class="relative h-full flex items-center justify-center text-center px-4">
+      <div class="slide-content max-w-4xl">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur text-white/90 text-sm mb-6">政企数字化合作伙伴</span>
+        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">500+政企客户<br>共同信赖的选择</h1>
+        <p class="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto leading-relaxed">服务覆盖政务、制造、零售、医疗、教育等多个行业，助力组织高效运营</p>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button onclick="scrollToSection('#about')" class="btn-primary px-8 py-3.5 bg-white text-brand-600 rounded-full font-semibold hover:scale-105 hover:shadow-2xl transition-all duration-300">了解我们 <i class="fas fa-arrow-right ml-1 text-sm"></i></button>
+          <button onclick="scrollToSection('#team')" class="btn-primary px-8 py-3.5 border-2 border-white/60 text-white rounded-full font-semibold hover:bg-white/10 transition-all duration-300">团队介绍</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 左右箭头 -->
+  <button onclick="changeSlide(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center hover:bg-white/30 transition z-10"><i class="fas fa-chevron-left"></i></button>
+  <button onclick="changeSlide(1)" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center hover:bg-white/30 transition z-10"><i class="fas fa-chevron-right"></i></button>
+
+  <!-- 指示器 -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+    <button onclick="goToSlide(0)" class="slider-dot w-8 h-1 rounded-full bg-white/40 transition-all"></button>
+    <button onclick="goToSlide(1)" class="slider-dot w-8 h-1 rounded-full bg-white/40 transition-all"></button>
+    <button onclick="goToSlide(2)" class="slider-dot w-8 h-1 rounded-full bg-white/40 transition-all"></button>
+  </div>
+
+  <!-- 向下滚动提示 -->
+  <div class="absolute bottom-8 right-8 hidden md:flex flex-col items-center gap-2 text-white/70 z-10">
+    <span class="text-xs tracking-widest">SCROLL</span>
+    <div class="w-px h-12 bg-white/40 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-4 bg-white animate-bounce"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.1 企业简介板块 ============================== -->
+<!-- ====================================================================== -->
+<section id="about" class="py-20 md:py-28 relative overflow-hidden" style="background:var(--c-bg)">
+  <div class="gradient-blob" style="width:400px;height:400px;background:var(--c-primary);top:5%;right:-100px;animation:blob-move 12s ease-in-out infinite"></div>
+  <div class="gradient-blob" style="width:300px;height:300px;background:var(--c-accent);bottom:10%;left:-80px;animation:blob-move 10s ease-in-out infinite reverse"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <!-- 标题 -->
+    <div class="reveal text-center mb-16">
+      <span class="text-brand-500 font-medium text-sm tracking-widest">ABOUT US</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">关于云启科技</h2>
+      <div class="section-divider"></div>
+      <p class="text-base max-w-2xl mx-auto" style="color:var(--c-text-sub)">以技术为核，以服务为本，做值得信赖的数字化合作伙伴</p>
+    </div>
+
+    <!-- 企业简介内容 -->
+    <div class="grid lg:grid-cols-2 gap-12 items-center mb-20">
+      <div class="reveal relative">
+        <img src="https://picsum.photos/seed/about1/600/420" class="rounded-2xl shadow-xl w-full" alt="云启科技办公环境">
+        <div class="absolute -bottom-6 -right-6 w-48 h-24 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 flex flex-col items-center justify-center text-white shadow-lg hidden md:flex">
+          <span class="text-3xl font-bold">8+</span>
+          <span class="text-xs">年技术沉淀</span>
+        </div>
+      </div>
+      <div class="reveal space-y-5">
+        <h3 class="text-2xl font-bold leading-snug">专注企业级软件开发<br>助力政企客户数字化转型</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">云启科技成立于2017年，是一家专注于企业级SaaS软件开发、微信小程序定制、移动APP开发及系统建设的技术服务商。公司总部位于深圳，在北京、成都设有研发中心，现有员工200余人，其中研发团队占比超过70%。</p>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">我们已服务超过500家政企客户，覆盖政务、制造、零售、医疗、教育、金融等多个行业，致力于用技术创新帮助客户提升运营效率、降低成本、创造商业价值。</p>
+        <div class="grid grid-cols-2 gap-4 pt-2">
+          <div class="flex items-start gap-3"><i class="fas fa-check-circle text-brand-500 mt-0.5"></i><span class="text-sm">CMMI5级认证企业</span></div>
+          <div class="flex items-start gap-3"><i class="fas fa-check-circle text-brand-500 mt-0.5"></i><span class="text-sm">国家高新技术企业</span></div>
+          <div class="flex items-start gap-3"><i class="fas fa-check-circle text-brand-500 mt-0.5"></i><span class="text-sm">ISO27001信息安全认证</span></div>
+          <div class="flex items-start gap-3"><i class="fas fa-check-circle text-brand-500 mt-0.5"></i><span class="text-sm">60+项软件著作权</span></div>
+        </div>
+        <button onclick="scrollToSection('#contact')" class="mt-4 px-6 py-3 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-medium shadow-lg shadow-brand-500/30 hover:scale-105 transition">了解更多 <i class="fas fa-arrow-right ml-1"></i></button>
+      </div>
+    </div>
+
+    <!-- 核心优势4卡片 -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+      <div class="reveal card-transition p-6 rounded-2xl border hover:shadow-xl hover:-translate-y-2" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center mb-4">
+          <i class="fas fa-code text-2xl text-brand-500"></i>
+        </div>
+        <h4 class="font-bold text-lg mb-2">技术驱动</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">采用微服务、云原生、AI等前沿技术栈，构建高可用、高扩展的产品架构</p>
+      </div>
+      <div class="reveal card-transition p-6 rounded-2xl border hover:shadow-xl hover:-translate-y-2" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center mb-4">
+          <i class="fas fa-users-cog text-2xl text-brand-500"></i>
+        </div>
+        <h4 class="font-bold text-lg mb-2">专业团队</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">200+人的专业研发团队，核心成员来自头部互联网企业，平均从业经验8年以上</p>
+      </div>
+      <div class="reveal card-transition p-6 rounded-2xl border hover:shadow-xl hover:-translate-y-2" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center mb-4">
+          <i class="fas fa-shield-alt text-2xl text-brand-500"></i>
+        </div>
+        <h4 class="font-bold text-lg mb-2">安全可靠</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">通过ISO27001信息安全认证，数据加密存储、多重备份，保障客户信息安全</p>
+      </div>
+      <div class="reveal card-transition p-6 rounded-2xl border hover:shadow-xl hover:-translate-y-2" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center mb-4">
+          <i class="fas fa-headset text-2xl text-brand-500"></i>
+        </div>
+        <h4 class="font-bold text-lg mb-2">全程服务</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">7×24小时技术支持，专属客户成功经理，从需求到上线全程跟踪服务</p>
+      </div>
+    </div>
+
+    <!-- 数字统计动画 -->
+    <div class="reveal stats-card rounded-2xl p-8 md:p-12 text-white relative overflow-hidden" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)">
+      <div class="absolute inset-0 opacity-10" style="background:url('https://picsum.photos/seed/stats/1600/400') center/cover"></div>
+      <div class="relative grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div>
+          <div class="text-4xl md:text-5xl font-black counter" data-target="200" data-suffix="+">0</div>
+          <p class="text-sm text-white/70 mt-2">团队人数</p>
+        </div>
+        <div>
+          <div class="text-4xl md:text-5xl font-black counter" data-target="500" data-suffix="+">0</div>
+          <p class="text-sm text-white/70 mt-2">项目案例</p>
+        </div>
+        <div>
+          <div class="text-4xl md:text-5xl font-black counter" data-target="500" data-suffix="+">0</div>
+          <p class="text-sm text-white/70 mt-2">合作客户</p>
+        </div>
+        <div>
+          <div class="text-4xl md:text-5xl font-black counter" data-target="8" data-suffix="+">0</div>
+          <p class="text-sm text-white/70 mt-2">从业年限</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 发展历程时间轴 -->
+    <div class="reveal mt-20">
+      <h3 class="text-2xl font-bold text-center mb-12">企业发展历程</h3>
+      <div class="relative">
+        <div class="absolute left-1/2 top-0 bottom-0 w-px bg-brand-200 dark:bg-slate-700 hidden md:block"></div>
+        <div class="space-y-8 md:space-y-0">
+          <div class="md:grid md:grid-cols-2 md:gap-8 md:items-center md:mb-8">
+            <div class="md:text-right md:pr-8">
+              <div class="p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+                <span class="text-brand-500 font-bold">2017</span>
+                <h5 class="font-semibold mt-1">公司成立</h5>
+                <p class="text-xs mt-1" style="color:var(--c-text-sub)">云启科技在深圳正式成立，初始团队15人，专注企业软件开发</p>
+              </div>
+            </div>
+            <div class="hidden md:block"></div>
+          </div>
+          <div class="md:grid md:grid-cols-2 md:gap-8 md:items-center md:mb-8">
+            <div class="hidden md:block"></div>
+            <div class="md:pl-8">
+              <div class="p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+                <span class="text-brand-500 font-bold">2019</span>
+                <h5 class="font-semibold mt-1">获天使轮融资</h5>
+                <p class="text-xs mt-1" style="color:var(--c-text-sub)">完成天使轮融资，团队扩展至50人，推出首款SaaS产品</p>
+              </div>
+            </div>
+          </div>
+          <div class="md:grid md:grid-cols-2 md:gap-8 md:items-center md:mb-8">
+            <div class="md:text-right md:pr-8">
+              <div class="p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+                <span class="text-brand-500 font-bold">2021</span>
+                <h5 class="font-semibold mt-1">通过CMMI5认证</h5>
+                <p class="text-xs mt-1" style="color:var(--c-text-sub)">通过CMMI5级评估，获国家高新技术企业认定，北京研发中心成立</p>
+              </div>
+            </div>
+            <div class="hidden md:block"></div>
+          </div>
+          <div class="md:grid md:grid-cols-2 md:gap-8 md:items-center">
+            <div class="hidden md:block"></div>
+            <div class="md:pl-8">
+              <div class="p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+                <span class="text-brand-500 font-bold">2024</span>
+                <h5 class="font-semibold mt-1">B轮融资完成</h5>
+                <p class="text-xs mt-1" style="color:var(--c-text-sub)">完成数千万元B轮融资，服务客户突破500家，团队规模超200人</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.2 产品中心板块 ============================== -->
+<!-- ====================================================================== -->
+<section id="products" class="py-20 md:py-28 relative overflow-hidden" style="background:var(--c-bg-alt)">
+  <div class="gradient-blob" style="width:350px;height:350px;background:var(--c-primary);top:10%;left:-120px;animation:blob-move 14s ease-in-out infinite"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="reveal text-center mb-12">
+      <span class="text-brand-500 font-medium text-sm tracking-widest">PRODUCTS</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">产品中心</h2>
+      <div class="section-divider"></div>
+      <p class="text-base max-w-2xl mx-auto" style="color:var(--c-text-sub)">覆盖企业管理、移动开发、数据分析的全栈产品矩阵</p>
+    </div>
+
+    <!-- 分类标签 -->
+    <div class="reveal flex flex-wrap justify-center gap-3 mb-10">
+      <button class="tab-btn active px-5 py-2 rounded-full text-sm font-medium border" style="border-color:var(--c-border)" data-tab="all">全部产品</button>
+      <button class="tab-btn px-5 py-2 rounded-full text-sm font-medium border" style="border-color:var(--c-border)" data-tab="manage">管理软件</button>
+      <button class="tab-btn px-5 py-2 rounded-full text-sm font-medium border" style="border-color:var(--c-border)" data-tab="mobile">移动开发</button>
+      <button class="tab-btn px-5 py-2 rounded-full text-sm font-medium border" style="border-color:var(--c-border)" data-tab="data">数据平台</button>
+    </div>
+
+    <!-- 产品网格 -->
+    <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- 产品卡片由JS动态渲染 -->
+    </div>
+
+    <!-- 分页 -->
+    <div class="reveal flex justify-center items-center gap-2 mt-10">
+      <button class="page-btn w-9 h-9 rounded-lg text-sm flex items-center justify-center border hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)"><i class="fas fa-chevron-left text-xs"></i></button>
+      <button class="page-btn active w-9 h-9 rounded-lg text-sm flex items-center justify-center bg-brand-500 text-white">1</button>
+      <button class="page-btn w-9 h-9 rounded-lg text-sm flex items-center justify-center border hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)">2</button>
+      <button class="page-btn w-9 h-9 rounded-lg text-sm flex items-center justify-center border hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)">3</button>
+      <button class="page-btn w-9 h-9 rounded-lg text-sm flex items-center justify-center border hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)"><i class="fas fa-chevron-right text-xs"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.3 成功案例板块 ============================== -->
+<!-- ====================================================================== -->
+<section id="cases" class="py-20 md:py-28 relative overflow-hidden" style="background:var(--c-bg)">
+  <div class="gradient-blob" style="width:300px;height:300px;background:var(--c-accent);bottom:5%;right:-80px;animation:blob-move 11s ease-in-out infinite"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="reveal text-center mb-12">
+      <span class="text-brand-500 font-medium text-sm tracking-widest">CASES</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">成功案例</h2>
+      <div class="section-divider"></div>
+      <p class="text-base max-w-2xl mx-auto" style="color:var(--c-text-sub)">每一个项目都是实力的见证</p>
+    </div>
+
+    <!-- 案例筛选 -->
+    <div class="reveal flex flex-wrap justify-center gap-3 mb-10">
+      <button class="case-filter active px-5 py-2 rounded-full text-sm font-medium bg-brand-500 text-white" data-filter="all">全部案例</button>
+      <button class="case-filter px-5 py-2 rounded-full text-sm font-medium border hover:border-brand-500 transition" style="border-color:var(--c-border)" data-filter="gov">政务</button>
+      <button class="case-filter px-5 py-2 rounded-full text-sm font-medium border hover:border-brand-500 transition" style="border-color:var(--c-border)" data-filter="mfg">制造业</button>
+      <button class="case-filter px-5 py-2 rounded-full text-sm font-medium border hover:border-brand-500 transition" style="border-color:var(--c-border)" data-filter="retail">零售</button>
+      <button class="case-filter px-5 py-2 rounded-full text-sm font-medium border hover:border-brand-500 transition" style="border-color:var(--c-border)" data-filter="medical">医疗</button>
+      <button class="case-filter px-5 py-2 rounded-full text-sm font-medium border hover:border-brand-500 transition" style="border-color:var(--c-border)" data-filter="edu">教育</button>
+    </div>
+
+    <!-- 案例网格 -->
+    <div id="caseGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- 案例卡片由JS渲染 -->
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.4 新闻资讯板块 ============================== -->
+<!-- ====================================================================== -->
+<section id="news" class="py-20 md:py-28 relative overflow-hidden" style="background:var(--c-bg-alt)">
+  <div class="gradient-blob" style="width:300px;height:300px;background:var(--c-primary);bottom:20%;right:-80px;animation:blob-move 11s ease-in-out infinite"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="reveal text-center mb-12">
+      <span class="text-brand-500 font-medium text-sm tracking-widest">NEWS</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">新闻资讯</h2>
+      <div class="section-divider"></div>
+      <p class="text-base max-w-2xl mx-auto" style="color:var(--c-text-sub)">了解云启最新动态与行业洞察</p>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6" id="newsGrid">
+      <!-- 新闻卡片由JS渲染 -->
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.5 核心团队板块 ============================== -->
+<!-- ====================================================================== -->
+<section id="team" class="py-20 md:py-28 relative overflow-hidden" style="background:var(--c-bg)">
+  <div class="gradient-blob" style="width:350px;height:350px;background:var(--c-primary);top:20%;right:-100px;animation:blob-move 13s ease-in-out infinite"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="reveal text-center mb-12">
+      <span class="text-brand-500 font-medium text-sm tracking-widest">TEAM</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">核心团队</h2>
+      <div class="section-divider"></div>
+      <p class="text-base max-w-2xl mx-auto" style="color:var(--c-text-sub)">经验丰富的管理与技术团队，驱动公司持续创新</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="teamGrid">
+      <!-- 团队卡片由JS渲染 -->
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.6 客户合作板块 ============================== -->
+<!-- ====================================================================== -->
+<section class="py-16 md:py-20 overflow-hidden" style="background:var(--c-bg-alt)">
+  <div class="reveal text-center mb-10">
+    <span class="text-brand-500 font-medium text-sm tracking-widest">PARTNERS</span>
+    <h2 class="text-2xl md:text-3xl font-bold mt-2 mb-3">信赖我们的客户</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="relative">
+    <div class="flex marquee-track" id="logoTrack">
+      <!-- LOGO由JS渲染，重复两份实现无缝循环 -->
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.7 企业优势服务板块 ========================== -->
+<!-- ====================================================================== -->
+<section class="py-20 md:py-28 relative overflow-hidden" style="background:var(--c-bg)">
+  <div class="gradient-blob" style="width:400px;height:400px;background:var(--c-primary);top:50%;left:50%;transform:translate(-50%,-50%);animation:blob-move 15s ease-in-out infinite"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="reveal text-center mb-12">
+      <span class="text-brand-500 font-medium text-sm tracking-widest">SERVICES</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">优势服务</h2>
+      <div class="section-divider"></div>
+      <p class="text-base max-w-2xl mx-auto" style="color:var(--c-text-sub)">从咨询到交付，提供全生命周期专业服务</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="reveal service-card card-transition p-7 rounded-2xl border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center mb-5 text-white"><i class="fas fa-laptop-code text-2xl"></i></div>
+        <h4 class="font-bold text-lg mb-2">需求咨询</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">资深产品经理一对一沟通，深入理解业务需求，输出专业需求文档与方案</p>
+      </div>
+      <div class="reveal service-card card-transition p-7 rounded-2xl border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center mb-5 text-white"><i class="fas fa-pencil-ruler text-2xl"></i></div>
+        <h4 class="font-bold text-lg mb-2">UI/UX设计</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">专业设计团队打造高保真原型与视觉方案，注重用户体验与交互细节</p>
+      </div>
+      <div class="reveal service-card card-transition p-7 rounded-2xl border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center mb-5 text-white"><i class="fas fa-code-branch text-2xl"></i></div>
+        <h4 class="font-bold text-lg mb-2">敏捷开发</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">采用敏捷开发模式，两周迭代，全程透明可视，确保按时高质量交付</p>
+      </div>
+      <div class="reveal service-card card-transition p-7 rounded-2xl border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center mb-5 text-white"><i class="fas fa-vial text-2xl"></i></div>
+        <h4 class="font-bold text-lg mb-2">测试保障</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">专业QA团队覆盖功能、性能、安全测试，自动化测试覆盖率超80%</p>
+      </div>
+      <div class="reveal service-card card-transition p-7 rounded-2xl border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center mb-5 text-white"><i class="fas fa-rocket text-2xl"></i></div>
+        <h4 class="font-bold text-lg mb-2">部署上线</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">支持公有云、私有云、混合云部署，CI/CD自动化流水线，零停机发布</p>
+      </div>
+      <div class="reveal service-card card-transition p-7 rounded-2xl border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+        <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center mb-5 text-white"><i class="fas fa-hands-helping text-2xl"></i></div>
+        <h4 class="font-bold text-lg mb-2">运维支持</h4>
+        <p class="text-sm leading-relaxed" style="color:var(--c-text-sub)">7×24小时监控运维，专属客户成功经理，快速响应保障系统稳定运行</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.8 在线留言表单板块 ========================== -->
+<!-- ====================================================================== -->
+<section id="message" class="py-20 md:py-28 relative overflow-hidden" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)">
+  <div class="absolute inset-0 opacity-10" style="background:url('https://picsum.photos/seed/formbg/1920/600') center/cover"></div>
+  <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="reveal text-center mb-10 text-white">
+      <span class="font-medium text-sm tracking-widest text-white/70">CONTACT US</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">获取专属解决方案</h2>
+      <div class="w-15 h-1 bg-white/40 rounded mx-auto" style="width:60px"></div>
+      <p class="text-base text-white/80 mt-3">留下您的需求，专业顾问将在24小时内与您联系</p>
+    </div>
+
+    <div class="reveal bg-white dark:bg-slate-800 rounded-2xl p-8 md:p-10 shadow-2xl">
+      <form id="contactForm" class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-sm font-medium mb-2">姓名 <span class="text-red-500">*</span></label>
+          <input type="text" id="f-name" class="form-input w-full px-4 py-3 text-sm" placeholder="请输入您的姓名" oninput="validateField('name')">
+          <div class="form-msg" id="msg-name"></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2">手机号 <span class="text-red-500">*</span></label>
+          <input type="tel" id="f-phone" class="form-input w-full px-4 py-3 text-sm" placeholder="请输入手机号码" oninput="validateField('phone')">
+          <div class="form-msg" id="msg-phone"></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2">企业名称</label>
+          <input type="text" id="f-company" class="form-input w-full px-4 py-3 text-sm" placeholder="请输入企业名称">
+          <div class="form-msg"></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-2">邮箱</label>
+          <input type="email" id="f-email" class="form-input w-full px-4 py-3 text-sm" placeholder="请输入邮箱地址" oninput="validateField('email')">
+          <div class="form-msg" id="msg-email"></div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-2">咨询内容 <span class="text-red-500">*</span></label>
+          <textarea id="f-content" rows="4" class="form-input w-full px-4 py-3 text-sm" placeholder="请简要描述您的需求或问题..." oninput="validateField('content')"></textarea>
+          <div class="form-msg" id="msg-content"></div>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-full bg-slate-300 text-slate-500 text-sm font-semibold cursor-not-allowed transition-all" disabled>
+            <i class="fas fa-paper-plane mr-1"></i>提交需求
+          </button>
+          <p class="text-xs text-center mt-3" style="color:var(--c-text-sub)">提交即表示您同意我们的<a href="javascript:void(0)" onclick="openModal('privacyModal')" class="text-brand-500 hover:underline">隐私政策</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ====================== 3.9 联系我们板块 ============================== -->
+<!-- ====================================================================== -->
+<section id="contact" class="py-20 md:py-28 relative overflow-hidden" style="background:var(--c-bg)">
+  <div class="gradient-blob" style="width:350px;height:350px;background:var(--c-primary);top:10%;left:-100px;animation:blob-move 12s ease-in-out infinite"></div>
+  <div class="gradient-blob" style="width:250px;height:250px;background:var(--c-accent);bottom:10%;right:-60px;animation:blob-move 10s ease-in-out infinite reverse"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="reveal text-center mb-12">
+      <span class="text-brand-500 font-medium text-sm tracking-widest">CONTACT</span>
+      <h2 class="text-3xl md:text-4xl font-bold mt-2 mb-3">联系我们</h2>
+      <div class="section-divider"></div>
+      <p class="text-base max-w-2xl mx-auto" style="color:var(--c-text-sub)">随时欢迎您通过以下方式与我们取得联系</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8">
+      <!-- 地图 -->
+      <div class="reveal rounded-2xl overflow-hidden shadow-lg h-[400px] map-placeholder">
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-brand-600">
+          <div class="w-16 h-16 rounded-full bg-brand-500 text-white flex items-center justify-center text-2xl shadow-lg pulse-ring">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <p class="mt-4 font-semibold">深圳市南山区科技园粤海街道</p>
+          <p class="text-sm text-brand-400">云启科技大厦 18-22层</p>
+        </div>
+      </div>
+
+      <!-- 联系信息 -->
+      <div class="reveal space-y-5">
+        <div class="flex items-start gap-4 p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center shrink-0"><i class="fas fa-map-marker-alt text-brand-500 text-lg"></i></div>
+          <div>
+            <h4 class="font-semibold mb-1">公司地址</h4>
+            <p class="text-sm" style="color:var(--c-text-sub)">深圳市南山区科技园粤海街道云启科技大厦18-22层</p>
+            <p class="text-sm" style="color:var(--c-text-sub)">北京分公司：朝阳区望京SOHO T1座 15层</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center shrink-0"><i class="fas fa-phone-alt text-brand-500 text-lg"></i></div>
+          <div>
+            <h4 class="font-semibold mb-1">联系电话</h4>
+            <p class="text-sm" style="color:var(--c-text-sub)">客服热线：400-888-9999</p>
+            <p class="text-sm" style="color:var(--c-text-sub)">商务合作：138-0013-8888</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center shrink-0"><i class="fas fa-envelope text-brand-500 text-lg"></i></div>
+          <div>
+            <h4 class="font-semibold mb-1">电子邮箱</h4>
+            <p class="text-sm" style="color:var(--c-text-sub)">商务咨询：business@yunqitech.com</p>
+            <p class="text-sm" style="color:var(--c-text-sub)">技术支持：support@yunqitech.com</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-5 rounded-xl border card-transition hover:shadow-lg" style="background:var(--c-bg-card);border-color:var(--c-border)">
+          <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-slate-700 flex items-center justify-center shrink-0"><i class="fas fa-clock text-brand-500 text-lg"></i></div>
+          <div>
+            <h4 class="font-semibold mb-1">工作时间</h4>
+            <p class="text-sm" style="color:var(--c-text-sub)">周一至周五：09:00 - 18:00</p>
+            <p class="text-sm" style="color:var(--c-text-sub)">技术支持：7×24小时在线</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 p-5 rounded-xl border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+          <img src="https://picsum.photos/seed/wechat/120/120" class="w-20 h-20 rounded-lg" alt="微信二维码">
+          <div>
+            <h4 class="font-semibold mb-1">微信扫码咨询</h4>
+            <p class="text-sm" style="color:var(--c-text-sub)">扫描上方二维码，添加专属客服微信</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- ========================== 四、底部Footer ============================= -->
+<!-- ====================================================================== -->
+<footer class="pt-16 pb-6" style="background:#0f172a;color:#cbd5e1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-700">
+      <!-- 企业简介 -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center"><i class="fas fa-cloud text-white"></i></div>
+          <span class="text-xl font-bold text-white">云启科技</span>
+        </div>
+        <p class="text-sm leading-relaxed text-slate-400">专注企业级SaaS软件开发、小程序定制与系统建设，助力政企客户数字化转型。用技术创造价值，用服务赢得信赖。</p>
+        <div class="flex gap-3 mt-5">
+          <a href="javascript:void(0)" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-500 transition text-sm"><i class="fab fa-weixin"></i></a>
+          <a href="javascript:void(0)" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-500 transition text-sm"><i class="fab fa-tiktok"></i></a>
+          <a href="javascript:void(0)" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-500 transition text-sm"><i class="fas fa-book"></i></a>
+          <a href="javascript:void(0)" class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-500 transition text-sm"><i class="fas fa-globe"></i></a>
+        </div>
+      </div>
+      <!-- 快速导航 -->
+      <div>
+        <h4 class="font-bold text-white mb-4">快速导航</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#home" class="hover:text-brand-400 transition">首页</a></li>
+          <li><a href="#about" class="hover:text-brand-400 transition">关于我们</a></li>
+          <li><a href="#products" class="hover:text-brand-400 transition">产品中心</a></li>
+          <li><a href="#cases" class="hover:text-brand-400 transition">案例展示</a></li>
+          <li><a href="#news" class="hover:text-brand-400 transition">新闻资讯</a></li>
+          <li><a href="#contact" class="hover:text-brand-400 transition">联系我们</a></li>
+        </ul>
+      </div>
+      <!-- 产品分类 -->
+      <div>
+        <h4 class="font-bold text-white mb-4">产品分类</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#products" class="hover:text-brand-400 transition">智能CRM系统</a></li>
+          <li><a href="#products" class="hover:text-brand-400 transition">企业ERP系统</a></li>
+          <li><a href="#products" class="hover:text-brand-400 transition">小程序定制开发</a></li>
+          <li><a href="#products" class="hover:text-brand-400 transition">APP开发服务</a></li>
+          <li><a href="#products" class="hover:text-brand-400 transition">OA办公系统</a></li>
+          <li><a href="#products" class="hover:text-brand-400 transition">数据可视化平台</a></li>
+        </ul>
+      </div>
+      <!-- 联系方式 -->
+      <div>
+        <h4 class="font-bold text-white mb-4">联系方式</h4>
+        <ul class="space-y-3 text-sm text-slate-400">
+          <li class="flex items-start gap-2"><i class="fas fa-map-marker-alt mt-1 text-brand-400"></i>深圳市南山区科技园粤海街道云启科技大厦</li>
+          <li class="flex items-center gap-2"><i class="fas fa-phone-alt text-brand-400"></i>400-888-9999</li>
+          <li class="flex items-center gap-2"><i class="fas fa-envelope text-brand-400"></i>business@yunqitech.com</li>
+          <li class="flex items-center gap-2"><i class="fas fa-clock text-brand-400"></i>周一至周五 09:00-18:00</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 版权 -->
+    <div class="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p>© 2017-2026 云启科技 版权所有 | 粤ICP备2024XXXXXX号-1</p>
+      <div class="flex gap-5">
+        <a href="javascript:void(0)" onclick="openModal('privacyModal')" class="hover:text-brand-400 transition">隐私政策</a>
+        <a href="javascript:void(0)" onclick="openModal('agreementModal')" class="hover:text-brand-400 transition">用户协议</a>
+        <a href="javascript:void(0)" class="hover:text-brand-400 transition">网站地图</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ====================================================================== -->
+<!-- ==================== 五、全局悬浮固定组件 ============================ -->
+<!-- ====================================================================== -->
+<div class="fixed right-4 bottom-8 z-40 flex flex-col gap-3">
+  <!-- 在线客服 -->
+  <button onclick="openModal('chatModal')" class="float-tool w-12 h-12 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/40 pulse-ring">
+    <i class="fas fa-comments"></i>
+  </button>
+  <!-- 电话咨询 -->
+  <a href="tel:400-888-9999" class="float-tool w-12 h-12 rounded-full bg-white dark:bg-slate-800 text-brand-500 flex items-center justify-center shadow-lg border" style="border-color:var(--c-border)">
+    <i class="fas fa-phone-alt"></i>
+  </a>
+  <!-- 微信二维码 -->
+  <button onclick="openModal('wechatModal')" class="float-tool w-12 h-12 rounded-full bg-white dark:bg-slate-800 text-green-500 flex items-center justify-center shadow-lg border" style="border-color:var(--c-border)">
+    <i class="fab fa-weixin"></i>
+  </button>
+  <!-- 返回顶部 -->
+  <button id="backToTop" onclick="backToTop()" class="float-tool w-12 h-12 rounded-full bg-white dark:bg-slate-800 text-brand-500 flex items-center justify-center shadow-lg border" style="border-color:var(--c-border)">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+</div>
+
+<!-- ====================================================================== -->
+<!-- ========================== 六、所有弹窗 ============================== -->
+<!-- ====================================================================== -->
+
+<!-- 产品详情弹窗 -->
+<div class="modal-overlay" id="productModal" onclick="if(event.target===this)closeModal('productModal')">
+  <div class="modal-box w-[800px] p-0">
+    <div class="relative">
+      <img id="pm-img" src="" class="w-full h-64 object-cover rounded-t-2xl" alt="">
+      <button onclick="closeModal('productModal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-8">
+      <div class="flex items-center gap-2 mb-3">
+        <span id="pm-tag" class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-medium dark:bg-slate-700"></span>
+        <span id="pm-price" class="text-brand-500 font-bold"></span>
+      </div>
+      <h3 id="pm-title" class="text-2xl font-bold mb-3"></h3>
+      <p id="pm-desc" class="text-sm leading-relaxed mb-5" style="color:var(--c-text-sub)"></p>
+      <div class="grid grid-cols-3 gap-4 mb-5" id="pm-features"></div>
+      <div class="flex gap-3">
+        <button onclick="closeModal('productModal');scrollToSection('#message')" class="flex-1 py-3 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-medium hover:scale-105 transition">立即咨询</button>
+        <button onclick="closeModal('productModal')" class="px-6 py-3 rounded-full border text-sm font-medium hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 案例详情弹窗 -->
+<div class="modal-overlay" id="caseModal" onclick="if(event.target===this)closeModal('caseModal')">
+  <div class="modal-box w-[700px] p-0">
+    <div class="relative">
+      <img id="cm-img" src="" class="w-full h-56 object-cover rounded-t-2xl" alt="">
+      <button onclick="closeModal('caseModal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-8">
+      <span id="cm-cat" class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-medium mb-3 inline-block dark:bg-slate-700"></span>
+      <h3 id="cm-title" class="text-2xl font-bold mb-3"></h3>
+      <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+        <div><span style="color:var(--c-text-sub)">客户：</span><span id="cm-client"></span></div>
+        <div><span style="color:var(--c-text-sub)">周期：</span><span id="cm-duration"></span></div>
+        <div><span style="color:var(--c-text-sub)">技术：</span><span id="cm-tech"></span></div>
+        <div><span style="color:var(--c-text-sub)">时间：</span><span id="cm-date"></span></div>
+      </div>
+      <p id="cm-desc" class="text-sm leading-relaxed" style="color:var(--c-text-sub)"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 新闻详情弹窗 -->
+<div class="modal-overlay" id="newsModal" onclick="if(event.target===this)closeModal('newsModal')">
+  <div class="modal-box w-[700px] p-0">
+    <div class="p-8">
+      <div class="flex items-center justify-between mb-4">
+        <span id="nm-tag" class="px-3 py-1 rounded-full bg-red-50 text-red-500 text-xs font-medium"></span>
+        <button onclick="closeModal('newsModal')" class="w-9 h-9 rounded-full hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+      <h3 id="nm-title" class="text-2xl font-bold mb-3"></h3>
+      <div class="flex items-center gap-4 text-xs mb-5" style="color:var(--c-text-sub)">
+        <span><i class="far fa-calendar mr-1"></i><span id="nm-date"></span></span>
+        <span><i class="far fa-eye mr-1"></i><span id="nm-views"></span></span>
+        <span><i class="far fa-user mr-1"></i>云启科技</span>
+      </div>
+      <img id="nm-img" src="" class="w-full h-48 object-cover rounded-xl mb-5" alt="">
+      <div id="nm-content" class="text-sm leading-relaxed space-y-3" style="color:var(--c-text-sub)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 在线客服弹窗 -->
+<div class="modal-overlay" id="chatModal" onclick="if(event.target===this)closeModal('chatModal')">
+  <div class="modal-box w-[400px] p-0 overflow-hidden">
+    <div class="bg-gradient-to-r from-brand-500 to-brand-600 p-5 text-white">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center"><i class="fas fa-headset"></i></div>
+          <div>
+            <h3 class="font-bold">在线客服</h3>
+            <p class="text-xs text-white/70">客服在线，随时为您服务</p>
+          </div>
+        </div>
+        <button onclick="closeModal('chatModal')" class="w-8 h-8 rounded-full hover:bg-white/20 flex items-center justify-center"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="p-5 space-y-4" style="background:var(--c-bg)">
+      <div class="flex gap-2">
+        <div class="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center shrink-0"><i class="fas fa-robot text-brand-500 text-sm"></i></div>
+        <div class="bg-brand-50 dark:bg-slate-700 rounded-2xl rounded-tl-sm p-3 text-sm">您好！欢迎咨询云启科技，请问有什么可以帮您？</div>
+      </div>
+      <div class="flex gap-2">
+        <div class="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center shrink-0"><i class="fas fa-robot text-brand-500 text-sm"></i></div>
+        <div class="bg-brand-50 dark:bg-slate-700 rounded-2xl rounded-tl-sm p-3 text-sm">您可以直接拨打热线 <strong>400-888-9999</strong> 或留下联系方式，我们会尽快与您联系。</div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="closeModal('chatModal');scrollToSection('#message')" class="px-3 py-1.5 rounded-full text-xs border hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)">产品咨询</button>
+        <button onclick="closeModal('chatModal');scrollToSection('#message')" class="px-3 py-1.5 rounded-full text-xs border hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)">价格咨询</button>
+        <button onclick="closeModal('chatModal');scrollToSection('#cases')" class="px-3 py-1.5 rounded-full text-xs border hover:bg-brand-50 dark:hover:bg-slate-700 transition" style="border-color:var(--c-border)">查看案例</button>
+      </div>
+      <div class="pt-3 border-t" style="border-color:var(--c-border)">
+        <a href="tel:400-888-9999" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-medium"><i class="fas fa-phone-alt"></i>电话咨询</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 微信二维码弹窗 -->
+<div class="modal-overlay" id="wechatModal" onclick="if(event.target===this)closeModal('wechatModal')">
+  <div class="modal-box w-[320px] p-8 text-center">
+    <button onclick="closeModal('wechatModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-center"><i class="fas fa-times"></i></button>
+    <i class="fab fa-weixin text-5xl text-green-500 mb-4"></i>
+    <h3 class="font-bold text-lg mb-2">微信扫码咨询</h3>
+    <p class="text-sm mb-5" style="color:var(--c-text-sub)">扫描下方二维码，添加专属客服</p>
+    <img src="https://picsum.photos/seed/wechatqr/240/240" class="w-48 h-48 mx-auto rounded-xl" alt="微信二维码">
+    <p class="text-xs mt-4" style="color:var(--c-text-sub)">微信号：yunqitech-service</p>
+  </div>
+</div>
+
+<!-- 提交成功弹窗 -->
+<div class="modal-overlay" id="successModal" onclick="if(event.target===this)closeModal('successModal')">
+  <div class="modal-box w-[400px] p-8 text-center">
+    <div class="w-16 h-16 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4">
+      <i class="fas fa-check text-3xl text-green-500"></i>
+    </div>
+    <h3 class="font-bold text-xl mb-2">提交成功！</h3>
+    <p class="text-sm mb-5" style="color:var(--c-text-sub)">感谢您的留言，我们的专业顾问将在24小时内与您联系，请保持手机畅通。</p>
+    <button onclick="closeModal('successModal')" class="w-full py-3 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-medium hover:scale-105 transition">我知道了</button>
+  </div>
+</div>
+
+<!-- 隐私政策弹窗 -->
+<div class="modal-overlay" id="privacyModal" onclick="if(event.target===this)closeModal('privacyModal')">
+  <div class="modal-box w-[600px] p-8">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-bold text-xl">隐私政策</h3>
+      <button onclick="closeModal('privacyModal')" class="w-8 h-8 rounded-full hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-center"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="text-sm leading-relaxed space-y-3" style="color:var(--c-text-sub)">
+      <p><strong>1. 信息收集</strong><br>我们仅收集您主动提供的姓名、电话、企业名称及咨询内容，用于后续服务沟通。</p>
+      <p><strong>2. 信息使用</strong><br>您的信息将仅用于需求沟通与服务提供，我们不会将您的信息用于其他商业用途。</p>
+      <p><strong>3. 信息保护</strong><br>我们采用SSL加密传输、数据脱敏存储等多重安全措施，保障您的信息安全。</p>
+      <p><strong>4. 信息披露</strong><br>未经您的同意，我们不会向任何第三方披露您的个人信息，法律法规另有规定的除外。</p>
+      <p><strong>5. Cookie使用</strong><br>本网站使用Cookie技术来提升您的浏览体验，您可以通过浏览器设置管理Cookie。</p>
+      <p><strong>6. 政策更新</strong><br>本隐私政策可能不时更新，更新后的政策自发布之日起生效。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 用户协议弹窗 -->
+<div class="modal-overlay" id="agreementModal" onclick="if(event.target===this)closeModal('agreementModal')">
+  <div class="modal-box w-[600px] p-8">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-bold text-xl">用户协议</h3>
+      <button onclick="closeModal('agreementModal')" class="w-8 h-8 rounded-full hover:bg-brand-50 dark:hover:bg-slate-700 flex items-center justify-center"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="text-sm leading-relaxed space-y-3" style="color:var(--c-text-sub)">
+      <p><strong>1. 服务条款</strong><br>欢迎使用云启科技官方网站。访问或使用本网站即表示您同意本协议的各项条款。</p>
+      <p><strong>2. 知识产权</strong><br>本网站所有内容（包括文字、图片、软件等）版权归云启科技所有，未经授权不得转载使用。</p>
+      <p><strong>3. 用户行为</strong><br>您应合法使用本网站服务，不得利用本网站从事违法活动或损害他人利益的行为。</p>
+      <p><strong>4. 免责声明</strong><br>本网站提供的信息仅供参考，我们不保证信息的绝对准确性和完整性。</p>
+      <p><strong>5. 争议解决</strong><br>因使用本网站产生的争议，双方应友好协商解决，协商不成的提交深圳市仲裁委员会仲裁。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- ======================== 七、JavaScript逻辑 ========================== -->
+<!-- ====================================================================== -->
+<script>
+/* ======================================================================== */
+/*  ★★★ 数据区：修改企业名称、产品、案例、新闻、团队 等内容请在此处修改 ★★★ */
+/* ======================================================================== */
+
+// 企业名称（全局替换）
+const COMPANY = '云启科技';
+
+// 产品数据
+const products = [
+  {id:1,cat:'manage',tag:'管理软件',name:'智能CRM客户管理系统',img:'https://picsum.photos/seed/p1/400/240',price:'￥3.8万/年起',desc:'全流程客户关系管理，覆盖线索获取、商机跟进、合同签订、售后服务全生命周期。支持自定义字段、销售漏斗、智能提醒，助力销售团队高效管理客户资源。',
+   features:['销售漏斗分析','智能客户画像','移动端审批','数据看板']},
+  {id:2,cat:'manage',tag:'管理软件',name:'企业ERP资源管理系统',img:'https://picsum.photos/seed/p2/400/240',price:'￥8.8万/年起',desc:'一体化企业资源管理平台，集成采购、库存、生产、财务、人力资源模块，打破数据孤岛，实现业财一体化管理。',
+   features:['业财一体化','多仓库存管理','生产排程','成本核算']},
+  {id:3,cat:'manage',tag:'管理软件',name:'OA协同办公系统',img:'https://picsum.photos/seed/p3/400/240',price:'￥1.8万/年起',desc:'智能化办公协同平台，支持流程审批、文档管理、考勤打卡、会议管理、即时通讯，提升组织协作效率。',
+   features:['自定义流程','在线文档协作','考勤管理','即时通讯']},
+  {id:4,cat:'mobile',tag:'移动开发',name:'微信小程序定制开发',img:'https://picsum.photos/seed/p4/400/240',price:'￥2.8万起',desc:'专业小程序定制开发服务，从需求分析、UI设计到开发上线一站式交付。支持商城、预约、会员、营销等全场景应用。',
+   features:['原生体验','商城/预约/会员','营销插件','数据分析']},
+  {id:5,cat:'mobile',tag:'移动开发',name:'移动APP开发服务',img:'https://picsum.photos/seed/p5/400/240',price:'￥8.8万起',desc:'iOS/Android双端APP定制开发，采用Flutter/React Native跨平台技术，一次开发多端运行，降低成本提升效率。',
+   features:['跨平台开发','原生级性能','推送/支付/IM','应用商店上架']},
+  {id:6,cat:'data',tag:'数据平台',name:'数据可视化分析平台',img:'https://picsum.photos/seed/p6/400/240',price:'￥5.8万/年起',desc:'企业级数据可视化与BI分析平台，支持多数据源接入、拖拽式报表设计、实时大屏展示，让数据驱动决策。',
+   features:['多数据源接入','拖拽式报表','实时数据大屏','权限管理']}
+];
+
+// 案例数据
+const cases = [
+  {id:1,cat:'gov',catName:'政务',title:'某市政府数字化政务服务平台',img:'https://picsum.photos/seed/c1/400/280',client:'某市政府',duration:'8个月',tech:'Vue3+SpringCloud',date:'2024.03',desc:'为某市政府打造统一数字化政务服务平台，整合300+政务服务事项，实现"一网通办、一次办成"。市民可通过PC端和微信小程序在线办理户籍、社保、税务等业务，平均办理时长缩短60%，群众满意度提升至98%。'},
+  {id:2,cat:'mfg',catName:'制造业',title:'某大型制造企业ERP系统建设',img:'https://picsum.photos/seed/c2/400/280',client:'某装备制造集团',duration:'12个月',tech:'Java+React+MySQL',date:'2023.11',desc:'为年营收50亿的装备制造企业定制ERP系统，覆盖采购、生产、库存、销售、财务全链路，实现业财一体化。系统上线后库存周转率提升35%，生产成本降低12%，月结效率提升80%。'},
+  {id:3,cat:'retail',catName:'零售',title:'智慧园区管理小程序',img:'https://picsum.photos/seed/c3/400/280',client:'某产业园区',duration:'3个月',tech:'微信小程序+Node.js',date:'2024.06',desc:'为产业园区开发物业管理小程序，涵盖访客预约、停车缴费、报修工单、公告通知、社区活动等功能。上线3个月覆盖园区90%企业用户，物业费收缴率提升至95%。'},
+  {id:4,cat:'retail',catName:'零售',title:'连锁零售门店管理系统',img:'https://picsum.photos/seed/c4/400/280',client:'某连锁品牌',duration:'6个月',tech:'Vue3+Java+Redis',date:'2024.01',desc:'为全国500家连锁门店打造统一管理系统，实现商品管理、库存调拨、会员营销、销售分析一体化。门店运营效率提升40%，会员复购率提升25%，年节省人力成本超200万。'},
+  {id:5,cat:'medical',catName:'医疗',title:'医疗健康服务平台APP',img:'https://picsum.photos/seed/c5/400/280',client:'某三甲医院',duration:'9个月',tech:'Flutter+SpringBoot',date:'2023.09',desc:'为三甲医院定制互联网医疗APP，支持在线问诊、预约挂号、报告查询、电子处方、药品配送。累计服务患者超50万人次，平均候诊时间缩短45%，获评省级智慧医疗示范项目。'},
+  {id:6,cat:'edu',catName:'教育',title:'教育培训在线管理系统',img:'https://picsum.photos/seed/c6/400/280',client:'某教育集团',duration:'5个月',tech:'React+Java+MySQL',date:'2024.05',desc:'为大型教育集团开发在线教学管理平台，覆盖排课、考勤、作业、考试、家校沟通全场景。服务师生超10万人，排课效率提升60%，家长满意度提升至96%。'},
+  {id:7,cat:'mfg',catName:'制造业',title:'物流配送智能调度系统',img:'https://picsum.photos/seed/c7/400/280',client:'某物流公司',duration:'7个月',tech:'Vue3+Python+AI',date:'2023.12',desc:'基于AI算法的物流配送调度系统，实现智能路径规划、运力分配、实时追踪。配送效率提升30%，运输成本降低18%，日均处理订单量从5万提升至12万单。'},
+  {id:8,cat:'gov',catName:'政务',title:'金融风控数据分析平台',img:'https://picsum.photos/seed/c8/400/280',client:'某金融机构',duration:'10个月',tech:'Java+Python+Hadoop',date:'2024.02',desc:'为金融机构构建大数据风控平台，实时采集分析交易数据，智能识别风险交易。风控准确率达99.5%，欺诈损失降低70%，获国家金融科技认证。'},
+  {id:9,cat:'retail',catName:'零售',title:'智能客服中心系统',img:'https://picsum.photos/seed/c9/400/280',client:'某电商平台',duration:'4个月',tech:'NLP+Java+Vue3',date:'2024.04',desc:'基于NLP技术的智能客服系统，支持7×24小时自动应答、多轮对话、工单转接。自动解决率85%，客服人力成本降低50%，用户满意度4.8分。'},
+  {id:10,cat:'retail',catName:'零售',title:'跨境电商平台系统',img:'https://picsum.photos/seed/c10/400/280',client:'某贸易公司',duration:'8个月',tech:'微服务+React+MySQL',date:'2023.10',desc:'为贸易公司打造跨境电商B2B2C平台，支持多语言、多币种、多仓发货。上线半年覆盖15个国家，年交易额突破3亿，获评省级跨境电商示范项目。'}
+];
+
+// 新闻数据
+const newsData = [
+  {id:1,title:'云启科技获评2024年度优秀软件服务商',img:'https://picsum.photos/seed/n1/400/240',date:'2024-07-10',views:1280,top:true,content:['近日，在中国软件行业协会主办的"2024年度软件服务峰会"上，云启科技凭借卓越的技术实力和优质的客户服务，荣获"2024年度优秀软件服务商"称号。','这一荣誉是对云启科技多年来在SaaS软件开发、系统建设领域深耕的充分肯定。公司将继续秉承"技术驱动、服务至上"的理念，为客户提供更优质的产品和服务。','本次评选经过严格的专家评审和客户满意度调查，从全国上千家软件服务商中遴选，云启科技在技术能力、交付质量、服务响应等维度均获得高分评价。']},
+  {id:2,title:'公司成功通过CMMI5级认证评估',img:'https://picsum.photos/seed/n2/400/240',date:'2024-06-20',views:960,top:false,content:['近日，云启科技正式通过CMMI5级评估认证，标志着公司在软件研发过程管理、项目交付能力方面达到国际最高水平。','CMMI（能力成熟度模型集成）是国际公认的衡量软件开发过程成熟度的标准，5级为最高等级。云启科技通过持续优化研发流程、量化管理项目指标，实现了研发效率和交付质量的双重提升。','此次认证通过，将进一步增强客户信心，为公司在政企市场拓展提供有力支撑。']},
+  {id:3,title:'云启科技与某市政府签署战略合作协议',img:'https://picsum.photos/seed/n3/400/240',date:'2024-05-15',views:1520,top:false,content:['5月15日，云启科技与某市政府正式签署数字化转型战略合作协议，双方将在政务服务数字化、城市智慧管理等领域展开深度合作。','根据协议，云启科技将为该市提供为期三年的数字化建设服务，包括统一政务服务平台开发、城市大脑数据分析系统建设等，助力打造数字化示范城市。','此次合作是云启科技在政务领域的重要布局，公司将持续加大政务产品研发投入，为数字政府建设贡献力量。']},
+  {id:4,title:'2024年新品发布会圆满落幕',img:'https://picsum.photos/seed/n4/400/240',date:'2024-04-28',views:830,top:false,content:['4月28日，云启科技2024年新品发布会在深圳圆满举办，来自全国各地的300余位企业客户和合作伙伴出席活动。','本次发布会隆重推出全新一代智能CRM系统和数据可视化平台，产品在AI能力、用户体验、性能优化等方面实现全面升级，获得现场嘉宾高度评价。','发布会现场签署合作意向金额超5000万元，彰显了市场对云启产品的强烈认可。']},
+  {id:5,title:'公司获得数千万元B轮融资',img:'https://picsum.photos/seed/n5/400/240',date:'2024-03-10',views:2100,top:false,content:['云启科技宣布完成数千万元B轮融资，本轮融资由知名投资机构领投，现有股东跟投。资金将主要用于产品研发、市场拓展和人才引进。','公司表示，本轮融资将加速核心产品迭代升级，重点投入AI技术与SaaS产品的深度融合，同时拓展全国销售网络，更好地服务政企客户。','融资完成后，云启科技估值进一步提升，持续巩固在企业级软件服务领域的领先地位。']},
+  {id:6,title:'云启科技受邀参加中国软件产业大会',img:'https://picsum.photos/seed/n6/400/240',date:'2024-02-18',views:750,top:false,content:['2月18日，云启科技受邀参加2024中国软件产业大会，公司CTO李思远在会上发表"AI驱动的企业级SaaS创新"主题演讲。','演讲深入分享了云启科技在AI+企业软件领域的实践经验，包括智能客服、智能数据分析、智能流程自动化等创新应用，引发与会者热烈讨论。','大会期间，云启科技展位吸引了众多行业专家和企业代表交流，进一步扩大了行业影响力。']},
+  {id:7,title:'公司荣获国家高新技术企业认定',img:'https://picsum.photos/seed/n7/400/240',date:'2024-01-22',views:680,top:false,content:['近日，云启科技正式获得国家高新技术企业认定证书，标志着公司的技术创新能力和研发水平获得国家认可。','高新技术企业认定对企业研发投入、知识产权、科技成果转化等有严格标准。云启科技目前拥有60余项软件著作权，研发投入占比连续三年超过营收的15%。','获得认定后，公司将享受税收优惠等政策支持，进一步加大研发投入，持续推动技术创新。']},
+  {id:8,title:'云启科技2024年技术峰会成功举办',img:'https://picsum.photos/seed/n8/400/240',date:'2023-12-15',views:590,top:false,content:['12月15日，云启科技2024年技术峰会在公司总部举办，全体研发团队200余人参加，共同探讨技术趋势与创新方向。','峰会设置了云原生架构、AI工程化、前端技术演进、数据安全等多个技术分论坛，团队成员分享了30余个技术实践案例。','CTO李思远在总结发言中明确了2024年技术战略方向，强调将持续深耕核心技术，打造更具竞争力的产品。']}
+];
+
+// 团队数据
+const teamData = [
+  {name:'张明远',title:'创始人 & CEO',img:'https://picsum.photos/seed/t1/300/300',exp:'清华大学计算机硕士，曾任某头部互联网公司技术总监，15年企业软件行业经验，主导多个大型政企项目。',social:['weixin','linkedin','email']},
+  {name:'李思远',title:'联合创始人 & CTO',img:'https://picsum.photos/seed/t2/300/300',exp:'浙江大学软件工程硕士，曾任职某知名SaaS公司架构师，12年分布式系统与云原生架构经验，负责公司技术战略规划。',social:['weixin','github','email']},
+  {name:'王晓峰',title:'产品总监',img:'https://picsum.photos/seed/t3/300/300',exp:'北京大学MBA，10年企业级产品管理经验，主导设计CRM、ERP等多款核心产品，擅长需求洞察与产品规划。',social:['weixin','linkedin','email']},
+  {name:'陈志强',title:'技术总监',img:'https://picsum.photos/seed/t4/300/300',exp:'华中科技大学计算机硕士，10年后端架构经验，精通微服务、高并发系统设计，带领团队完成50+大型项目交付。',social:['weixin','github','email']},
+  {name:'刘雅文',title:'设计总监',img:'https://picsum.photos/seed/t5/300/300',exp:'中央美术学院毕业，8年UI/UX设计经验，曾负责多款百万级用户产品视觉设计，注重用户体验与品牌一致性。',social:['weixin','behance','email']},
+  {name:'赵宏伟',title:'运营总监',img:'https://picsum.photos/seed/t6/300/300',exp:'复旦大学EMBA，12年企业服务运营经验，擅长客户成功管理与项目交付体系建设，客户满意度持续保持95%以上。',social:['weixin','linkedin','email']}
+];
+
+// 客户LOGO数据
+const clientLogos = [
+  '华为技术','腾讯云','阿里巴巴','中国银行','招商银行','中信集团',
+  '万科地产','比亚迪','顺丰速运','京东物流','美的集团','格力电器',
+  '平安保险','太平洋保险','南方电网','中国电信','中国移动','海尔智家'
+];
+
+/* ======================================================================== */
+/*  ★★★ 渲染区：将数据渲染到页面 ★★★                                          */
+/* ======================================================================== */
+
+// 渲染产品卡片
+function renderProducts(filter='all'){
+  const grid=document.getElementById('productGrid');
+  const list=filter==='all'?products:products.filter(p=>p.cat===filter);
+  grid.innerHTML=list.map(p=>`
+    <div class="product-card card-transition rounded-2xl overflow-hidden border cursor-pointer" style="background:var(--c-bg-card);border-color:var(--c-border)" onclick="showProduct(${p.id})">
+      <div class="relative overflow-hidden h-48">
+        <img src="${p.img}" class="card-img w-full h-full object-cover" alt="${p.name}">
+        <div class="img-overlay"><span class="text-white font-medium"><i class="fas fa-search mr-1"></i>查看详情</span></div>
+        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-brand-600 text-xs font-medium">${p.tag}</span>
+      </div>
+      <div class="p-5">
+        <h4 class="font-bold text-lg mb-2">${p.name}</h4>
+        <p class="text-sm mb-4 line-clamp-2" style="color:var(--c-text-sub)">${p.desc}</p>
+        <div class="flex items-center justify-between">
+          <span class="text-brand-500 font-bold text-sm">${p.price}</span>
+          <span class="text-sm text-brand-500 hover:underline">查看详情 <i class="fas fa-arrow-right text-xs"></i></span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 渲染案例卡片
+function renderCases(filter='all'){
+  const grid=document.getElementById('caseGrid');
+  const list=filter==='all'?cases:cases.filter(c=>c.cat===filter);
+  grid.innerHTML=list.map(c=>`
+    <div class="case-card card-transition rounded-2xl overflow-hidden border cursor-pointer" style="background:var(--c-bg-card);border-color:var(--c-border)" onclick="showCase(${c.id})">
+      <div class="relative overflow-hidden h-56">
+        <img src="${c.img}" class="card-img w-full h-full object-cover" alt="${c.title}">
+        <div class="img-overlay flex-col gap-2"><span class="text-white font-medium text-lg">${c.catName}</span><span class="text-white/80 text-sm"><i class="fas fa-search mr-1"></i>查看案例</span></div>
+      </div>
+      <div class="p-5">
+        <h4 class="font-bold mb-2 line-clamp-1">${c.title}</h4>
+        <div class="flex items-center gap-3 text-xs" style="color:var(--c-text-sub)">
+          <span><i class="far fa-building mr-1"></i>${c.client}</span>
+          <span><i class="far fa-calendar mr-1"></i>${c.date}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 渲染新闻卡片
+function renderNews(){
+  const grid=document.getElementById('newsGrid');
+  grid.innerHTML=newsData.map(n=>`
+    <div class="news-card card-transition rounded-2xl overflow-hidden border cursor-pointer" style="background:var(--c-bg-card);border-color:var(--c-border)" onclick="showNews(${n.id})">
+      <div class="relative overflow-hidden h-44">
+        <img src="${n.img}" class="card-img w-full h-full object-cover" alt="${n.title}">
+        ${n.top?'<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-red-500 text-white text-xs font-medium">置顶</span>':''}
+      </div>
+      <div class="p-5">
+        <h4 class="font-bold mb-2 line-clamp-2 leading-snug ${n.top?'text-red-500':''}">${n.title}</h4>
+        <p class="text-xs mb-3 line-clamp-2" style="color:var(--c-text-sub)">${n.content[0]}</p>
+        <div class="flex items-center justify-between text-xs" style="color:var(--c-text-sub)">
+          <span><i class="far fa-calendar mr-1"></i>${n.date}</span>
+          <span><i class="far fa-eye mr-1"></i>${n.views}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 渲染团队卡片
+function renderTeam(){
+  const grid=document.getElementById('teamGrid');
+  const socialIcon={weixin:'fab fa-weixin',linkedin:'fab fa-linkedin',github:'fab fa-github',email:'fas fa-envelope',behance:'fab fa-behance'};
+  grid.innerHTML=teamData.map(t=>`
+    <div class="team-card card-transition rounded-2xl overflow-hidden border" style="background:var(--c-bg-card);border-color:var(--c-border)">
+      <div class="relative overflow-hidden h-72">
+        <img src="${t.img}" class="card-img w-full h-full object-cover" alt="${t.name}">
+        <div class="overlay-info absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-5">
+          <p class="text-white text-sm leading-relaxed mb-3">${t.exp}</p>
+          <div class="flex gap-2">
+            ${t.social.map(s=>`<a href="javascript:void(0)" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/40 transition"><i class="${socialIcon[s]} text-sm"></i></a>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="p-5 text-center">
+        <h4 class="font-bold text-lg">${t.name}</h4>
+        <p class="text-sm text-brand-500 mt-1">${t.title}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 渲染客户LOGO
+function renderLogos(){
+  const track=document.getElementById('logoTrack');
+  const logos=[...clientLogos,...clientLogos];
+  track.innerHTML=logos.map(l=>`
+    <div class="shrink-0 w-40 h-20 mx-3 rounded-xl flex items-center justify-center text-lg font-bold text-slate-400 bg-white dark:bg-slate-800 shadow-sm border" style="border-color:var(--c-border)">
+      <i class="fas fa-building mr-2 text-brand-300"></i>${l}
+    </div>
+  `).join('');
+}
+
+/* ======================================================================== */
+/*  ★★★ 交互区：轮播/滚动/弹窗/表单/标签/暗色模式 ★★★                       */
+/* ======================================================================== */
+
+// ---- 轮播Banner ----
+let currentSlide=0;
+const slides=document.querySelectorAll('.slide');
+const dots=document.querySelectorAll('.slider-dot');
+function goToSlide(n){
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('bg-white');
+  dots[currentSlide].classList.add('bg-white/40');
+  currentSlide=(n+slides.length)%slides.length;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('bg-white');
+  dots[currentSlide].classList.remove('bg-white/40');
+}
+function changeSlide(d){goToSlide(currentSlide+d)}
+dots.forEach((d,i)=>d.addEventListener('click',()=>goToSlide(i)));
+let slideTimer=setInterval(()=>changeSlide(1),5000);
+
+// ---- 导航栏滚动效果 + 滚动进度条 ----
+const navbar=document.getElementById('navbar');
+const backToTopBtn=document.getElementById('backToTop');
+const scrollProgress=document.getElementById('scrollProgress');
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const docHeight=document.documentElement.scrollHeight-window.innerHeight;
+  // 滚动进度条
+  const progress=(y/docHeight)*100;
+  scrollProgress.style.width=progress+'%';
+  // 导航栏
+  if(y>50){navbar.classList.add('scrolled')}
+  else{navbar.classList.remove('scrolled')}
+  // 返回顶部
+  if(y>300){backToTopBtn.classList.add('show')}
+  else{backToTopBtn.classList.remove('show')}
+  // 导航高亮
+  updateNavActive();
+  // 视差效果
+  parallaxBanner(y);
+});
+
+// ---- Banner视差效果 ----
+function parallaxBanner(y){
+  const hero=document.querySelector('#home');
+  if(hero && y<window.innerHeight){
+    const bg=hero.querySelectorAll('.orb');
+    bg.forEach((b,i)=>{
+      const speed=0.3+i*0.1;
+      b.style.transform=`translateY(${y*speed}px)`;
+    });
+  }
+}
+
+// ---- 返回顶部 ----
+function backToTop(){window.scrollTo({top:0,behavior:'smooth'})}
+
+// ---- 平滑滚动到指定区域 ----
+function scrollToSection(sel){
+  document.querySelector(sel).scrollIntoView({behavior:'smooth'});
+}
+
+// ---- 滚动淡入动画 ----
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      // 数字滚动
+      if(e.target.querySelectorAll('.counter').length>0){
+        e.target.querySelectorAll('.counter').forEach(animateCounter);
+      }
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ---- 数字滚动动画（缓动增强）----
+function animateCounter(el){
+  if(el.dataset.done)return;
+  el.dataset.done='1';
+  const target=parseInt(el.dataset.target);
+  const suffix=el.dataset.suffix||'';
+  let current=0;
+  const duration=2000;
+  const startTime=performance.now();
+  function update(now){
+    const elapsed=now-startTime;
+    const progress=Math.min(elapsed/duration,1);
+    // easeOutExpo缓动
+    const eased=progress===1?1:1-Math.pow(2,-10*progress);
+    current=Math.floor(eased*target);
+    el.textContent=current+suffix;
+    if(progress<1)requestAnimationFrame(update);
+    else el.textContent=target+suffix;
+  }
+  requestAnimationFrame(update);
+}
+
+// ---- 导航高亮 ----
+function updateNavActive(){
+  const sections=document.querySelectorAll('section[id]');
+  const navLinks=document.querySelectorAll('.nav-link');
+  let current='';
+  sections.forEach(s=>{
+    if(window.scrollY>=s.offsetTop-200)current=s.id;
+  });
+  navLinks.forEach(l=>{
+    l.classList.remove('active');
+    if(l.getAttribute('href')==='#'+current)l.classList.add('active');
+  });
+}
+
+// ---- 暗色模式切换 ----
+function toggleDark(){
+  document.documentElement.classList.toggle('dark');
+  localStorage.setItem('darkMode',document.documentElement.classList.contains('dark'));
+}
+if(localStorage.getItem('darkMode')==='true')document.documentElement.classList.add('dark');
+
+// ---- 配色方案切换（高端科技蓝/沉稳商务灰）----
+// 切换方法：在浏览器地址栏执行 document.documentElement.setAttribute('data-theme','gray') 启用商务灰
+// 恢复科技蓝：document.documentElement.removeAttribute('data-theme')
+
+// ---- 搜索框 ----
+function toggleSearch(){
+  document.getElementById('searchBar').classList.toggle('hidden');
+}
+
+// ---- 移动端菜单 ----
+function toggleMobileMenu(){
+  document.getElementById('mobileMenu').classList.toggle('open');
+  document.getElementById('mobileMenuOverlay').classList.toggle('open');
+  document.body.style.overflow=document.getElementById('mobileMenu').classList.contains('open')?'hidden':'';
+}
+
+// ---- 弹窗通用 ----
+function openModal(id){
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('active');
+  document.body.style.overflow='';
+}
+// ESC关闭弹窗
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.modal-overlay.active').forEach(m=>m.classList.remove('active'));
+    document.body.style.overflow='';
+  }
+});
+
+// ---- 产品详情弹窗 ----
+function showProduct(id){
+  const p=products.find(x=>x.id===id);
+  document.getElementById('pm-img').src=p.img;
+  document.getElementById('pm-tag').textContent=p.tag;
+  document.getElementById('pm-price').textContent=p.price;
+  document.getElementById('pm-title').textContent=p.name;
+  document.getElementById('pm-desc').textContent=p.desc;
+  document.getElementById('pm-features').innerHTML=p.features.map(f=>
+    `<div class="p-3 rounded-lg" style="background:var(--c-bg-alt)"><i class="fas fa-check text-brand-500 mr-1 text-xs"></i><span class="text-sm">${f}</span></div>`
+  ).join('');
+  openModal('productModal');
+}
+
+// ---- 案例详情弹窗 ----
+function showCase(id){
+  const c=cases.find(x=>x.id===id);
+  document.getElementById('cm-img').src=c.img;
+  document.getElementById('cm-cat').textContent=c.catName;
+  document.getElementById('cm-title').textContent=c.title;
+  document.getElementById('cm-client').textContent=c.client;
+  document.getElementById('cm-duration').textContent=c.duration;
+  document.getElementById('cm-tech').textContent=c.tech;
+  document.getElementById('cm-date').textContent=c.date;
+  document.getElementById('cm-desc').textContent=c.desc;
+  openModal('caseModal');
+}
+
+// ---- 新闻详情弹窗 ----
+function showNews(id){
+  const n=newsData.find(x=>x.id===id);
+  document.getElementById('nm-title').textContent=n.title;
+  document.getElementById('nm-date').textContent=n.date;
+  document.getElementById('nm-views').textContent=n.views;
+  document.getElementById('nm-img').src=n.img;
+  document.getElementById('nm-tag').textContent=n.top?'置顶新闻':'公司新闻';
+  document.getElementById('nm-tag').className=n.top?
+    'px-3 py-1 rounded-full bg-red-50 text-red-500 text-xs font-medium':
+    'px-3 py-1 rounded-full bg-brand-50 text-brand-500 text-xs font-medium dark:bg-slate-700';
+  document.getElementById('nm-content').innerHTML=n.content.map(p=>`<p>${p}</p>`).join('');
+  openModal('newsModal');
+}
+
+// ---- 产品标签切换 ----
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts(btn.dataset.tab);
+  });
+});
+
+// ---- 案例筛选 ----
+document.querySelectorAll('.case-filter').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.case-filter').forEach(b=>{
+      b.classList.remove('active','bg-brand-500','text-white');
+      b.classList.add('border');
+      b.style.borderColor='var(--c-border)';
+    });
+    btn.classList.add('active','bg-brand-500','text-white');
+    btn.classList.remove('border');
+    btn.style.borderColor='transparent';
+    renderCases(btn.dataset.filter);
+  });
+});
+
+// ---- 分页按钮 ----
+document.querySelectorAll('.page-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.page-btn').forEach(b=>{
+      b.classList.remove('active','bg-brand-500','text-white');
+      if(!b.querySelector('i')){
+        b.classList.add('border');
+        b.style.borderColor='var(--c-border)';
+      }
+    });
+    if(!btn.querySelector('i')){
+      btn.classList.add('active','bg-brand-500','text-white');
+      btn.classList.remove('border');
+      btn.style.borderColor='transparent';
+    }
+  });
+});
+
+// ---- 表单校验 ----
+let formValid={name:false,phone:false,content:false,email:true};
+
+function validateField(field){
+  const val=document.getElementById('f-'+field).value.trim();
+  const input=document.getElementById('f-'+field);
+  const msg=document.getElementById('msg-'+field);
+
+  if(field==='name'){
+    if(!val){setFieldState(input,msg,'error','请输入姓名');formValid.name=false}
+    else{setFieldState(input,msg,'success','');formValid.name=true}
+  }
+  if(field==='phone'){
+    if(!val){setFieldState(input,msg,'error','请输入手机号');formValid.phone=false}
+    else if(!/^1[3-9]\d{9}$/.test(val)){setFieldState(input,msg,'error','手机号格式不正确');formValid.phone=false}
+    else{setFieldState(input,msg,'success','手机号格式正确');formValid.phone=true}
+  }
+  if(field==='content'){
+    if(!val){setFieldState(input,msg,'error','请输入咨询内容');formValid.content=false}
+    else if(val.length<10){setFieldState(input,msg,'error','请至少输入10个字');formValid.content=false}
+    else{setFieldState(input,msg,'success','');formValid.content=true}
+  }
+  if(field==='email'){
+    if(val&&!/^[\w.-]+@[\w.-]+\.\w+$/.test(val)){setFieldState(input,msg,'error','邮箱格式不正确');formValid.email=false}
+    else{setFieldState(input,msg,'success','');formValid.email=true}
+  }
+  updateSubmitBtn();
+}
+
+function setFieldState(input,msg,type,text){
+  input.classList.remove('error','success');
+  if(type)input.classList.add(type);
+  msg.className='form-msg '+type;
+  msg.textContent=text;
+}
+
+function updateSubmitBtn(){
+  const btn=document.getElementById('submitBtn');
+  const allValid=formValid.name&&formValid.phone&&formValid.content&&formValid.email;
+  if(allValid){
+    btn.disabled=false;
+    btn.className='btn-primary w-full py-3.5 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-semibold hover:scale-105 transition-all cursor-pointer';
+  }else{
+    btn.disabled=true;
+    btn.className='w-full py-3.5 rounded-full bg-slate-300 text-slate-500 text-sm font-semibold cursor-not-allowed transition-all';
+  }
+}
+
+// ---- 表单提交 ----
+document.getElementById('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!document.getElementById('submitBtn').disabled){
+    openModal('successModal');
+    document.getElementById('contactForm').reset();
+    formValid={name:false,phone:false,content:false,email:true};
+    document.querySelectorAll('.form-input').forEach(i=>i.classList.remove('error','success'));
+    document.querySelectorAll('.form-msg').forEach(m=>m.textContent='');
+    updateSubmitBtn();
+  }
+});
+
+// ---- 初始渲染 ----
+renderProducts();
+renderCases();
+renderNews();
+renderTeam();
+renderLogos();
+
+// ---- 3D卡片倾斜效果 ----
+document.querySelectorAll('.product-card,.case-card,.service-card,.team-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const rect=card.getBoundingClientRect();
+    const x=e.clientX-rect.left;
+    const y=e.clientY-rect.top;
+    const centerX=rect.width/2;
+    const centerY=rect.height/2;
+    const rotateX=((y-centerY)/centerY)*-5;
+    const rotateY=((x-centerX)/centerX)*5;
+    card.style.transform=`perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+  });
+});
+
+// ---- 交错动画延迟 ----
+document.querySelectorAll('.reveal').forEach((el,i)=>{
+  const delay=(i%4)+1;
+  el.setAttribute('data-delay',delay);
+});
+
+// ---- 文字截断辅助（Tailwind line-clamp polyfill for CDN版） ----
+document.querySelectorAll('.line-clamp-1').forEach(el=>{
+  el.style.cssText='display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden';
+});
+document.querySelectorAll('.line-clamp-2').forEach(el=>{
+  el.style.cssText='display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden';
+});
+</script>
+</body>
+</html>
